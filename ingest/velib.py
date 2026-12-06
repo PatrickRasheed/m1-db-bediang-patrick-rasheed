@@ -8,8 +8,8 @@ import oracledb
 import requests
 
 
-SOURCE = "coingecko"
-ENDPOINT = "https://api.coingecko.com/api/v3/coins/markets"
+SOURCE = "velib"
+ENDPOINT = "https://velib-metropole-opendata.smovengo.cloud/opendata/Velib_Metropole/station_status.json"
 
 
 def load_env(path: str = ".env") -> None:
@@ -27,16 +27,13 @@ def load_env(path: str = ".env") -> None:
 
 
 def fetch() -> list[dict]:
-    response = requests.get(
-        ENDPOINT,
-        params={"vs_currency": "eur", "per_page": 250, "page": 1},
-        timeout=10,
-    )
+    response = requests.get(ENDPOINT, timeout=10)
     response.raise_for_status()
-    items = response.json()
-    if not isinstance(items, list):
-        raise ValueError("La réponse CoinGecko ne contient pas une liste")
-    return items
+    body = response.json()
+    stations = body["data"]["stations"]
+    if not isinstance(stations, list):
+        raise ValueError("data.stations n'est pas une liste")
+    return stations
 
 
 def store(items: list[dict], run_id: str) -> tuple[int, int]:
@@ -64,14 +61,14 @@ def store(items: list[dict], run_id: str) -> tuple[int, int]:
     try:
         with connection.cursor() as cursor:
             for item in items:
-                external_id = str(item["id"])
+                external_id = str(item["station_id"])
                 raw = json.dumps(item, sort_keys=True, ensure_ascii=False)
                 payload_hash = hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
                 try:
                     cursor.execute(
                         """
-                        INSERT INTO coingecko_raw (
+                        INSERT INTO velib_raw (
                             source, endpoint, external_id, run_id, payload, payload_hash
                         ) VALUES (:1, :2, :3, :4, :5, :6)
                         """,

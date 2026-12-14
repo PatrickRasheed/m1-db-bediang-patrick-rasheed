@@ -13,3 +13,7 @@ Appliquer dans cet ordre :
 
 La migration 001 crée la table `staging.velib_raw` avec ses 8 colonnes
 et sa contrainte UNIQUE `(source, external_id, payload_hash)`.
+
+La migration 002 crée les tables `staging.github_issues_raw` et `staging.checkpoints`
+pour le connecteur paginé GitHub. Exécuter cette migration depuis la connexion
+`oracle-free-staging` après la migration 001.

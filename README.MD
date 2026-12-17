@@ -21,7 +21,19 @@ pour le connecteur paginé GitHub. Exécuter cette migration depuis la connexion
 3. `migrations/003_commandes_incremental.sql`
 4. `migrations/004_quality_integration_mart.sql`
 
-La migration 003 crée `staging.commandes_raw`, `staging.commandes_rejets` et
-`staging.runs`. La migration 004 crée les structures de qualité, la clé métier
-dans `integration.commandes`, et l’agrégat journalier dans
-`mart.commandes_ventes_quotidiennes`.
+Les migrations 003 et 004 créent `staging.commandes_raw`,
+`staging.commandes_rejets`, `staging.runs`, `integration.commandes` et
+`mart.commandes_ventes_quotidiennes`. Les exécuter une fois avec un compte
+d’administration autorisé à créer des objets dans ces schémas.
+
+Les droits se donnent depuis le propriétaire de chaque table, pas depuis la
+connexion d’ingestion :
+
+- connecté comme `staging`, exécuter `sql/grant_staging_to_integration.sql` ;
+- connecté comme `integration`, exécuter `sql/grant_integration_to_mart.sql`.
+
+La transformation d’intégration se lance connecté comme `integration`, puis
+la transformation du mart connecté comme `mart`.
+
+Le fixture PostgreSQL reproductible est dans
+`migrations/005_postgres_shop_fixture.sql`.

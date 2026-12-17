@@ -1,12 +1,12 @@
 MERGE INTO integration.commandes target
 USING (
     WITH parsed AS (
-        SELECT r.*,
+        SELECT r.id,
+               r.updated_at,
                jt.commande_id,
                jt.client_id,
                jt.statut,
-               jt.montant,
-               jt.updated_at_text
+               jt.montant
         FROM staging.commandes_raw r
         CROSS JOIN JSON_TABLE(
             r.payload,
@@ -15,8 +15,7 @@ USING (
                 commande_id NUMBER PATH '$.id',
                 client_id   NUMBER PATH '$.client_id',
                 statut      VARCHAR2(30) PATH '$.status',
-                montant     NUMBER PATH '$.amount',
-                updated_at_text VARCHAR2(50) PATH '$.updated_at'
+                montant     NUMBER PATH '$.amount'
             )
         ) jt
 ),
@@ -32,7 +31,7 @@ SELECT commande_id,
        client_id,
        statut,
        montant,
-       TO_TIMESTAMP_TZ(updated_at_text, 'YYYY-MM-DD HH24:MI:SS TZH:TZM') AS updated_at
+       updated_at
 FROM ranked
 WHERE rn = 1
 ) source
